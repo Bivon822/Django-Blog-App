@@ -139,7 +139,25 @@ http://127.0.0.1:8000/admin
 
 ## Screenshots
 
+## Screenshots
 
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Create Post
+![Create Post](screenshots/create_post.png)
+
+### Blog Post
+![Blog Post](screenshots/blog_post.png)
+
+### User Profile
+![User Profile](screenshots/user_profile.png)
+
+### Admin Dashboard
+![Admin Page](screenshots/admin.png)
 
 
 
