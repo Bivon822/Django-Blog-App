@@ -147,6 +147,10 @@ http://127.0.0.1:8000/admin
 ### Login Page
 ![Login Page](screenshots/login.png)
 
+### Reset Password Page
+![Reset Password Page](screenshots/reset_password.png)
+
+
 ### Create Post
 ![Create Post](screenshots/create_post.png)
 
