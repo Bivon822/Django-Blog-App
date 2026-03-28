@@ -1,0 +1,195 @@
+{% extends "blog/base.html" %}
+{% load static %}
+{% block content %}
+
+<article class="media content-section mb-4">
+    <img class="rounded-circle article-img me-3" src="{{ object.author.profile.image.url }}" width="60" height="60">
+
+    <div class="media-body">
+
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <a class="fw-bold text-decoration-none" href="{% url 'user-posts' object.author.username %}">
+                    {{ object.author.username }}
+                </a>
+                <small class="text-muted ms-2">{{ object.date_posted|timesince }} ago</small>
+            </div>
+
+            {% if object.author == user %}
+            <div>
+                <a class="btn btn-outline-secondary btn-sm me-1" href="{% url 'post-update' object.id %}">Update</a>
+                <a class="btn btn-outline-danger btn-sm" href="{% url 'post-delete' object.id %}">Delete</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <h2 class="mt-2">{{ object.title }}</h2>
+        <p>{{ object.content }}</p>
+
+        <!-- POST ACTIONS (LIKE + COMMENT COUNT) -->
+        <div class="post-actions mt-3">
+
+            <form action="{% url 'like-post' object.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    👍 Like ({{ object.total_likes }})
+                </button>
+            </form>
+
+            <button class="btn btn-outline-secondary btn-sm" onclick="toggleComments()">
+                💬 Comments ({{ comments.count }})
+            </button>
+
+        </div>
+
+    </div>
+</article>
+
+
+<!-- COMMENTS SECTION -->
+
+<div id="comments-section" class="content-section comments-container">
+
+    <h4 class="mb-3">Comments</h4>
+
+    {% if user.is_authenticated %}
+    <form method="POST" class="mb-4">
+        {% csrf_token %}
+        {{ comment_form.content }}
+        <button type="submit" class="btn btn-primary btn-sm mt-2">Post</button>
+    </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Login</a> to comment.</p>
+    {% endif %}
+
+    <!-- SCROLLABLE COMMENT AREA -->
+    <div class="comments-scrollable">
+
+        <div class="comments-list">
+
+            {% for comment in comments %}
+
+            <div class="d-flex mb-3 comment-item">
+
+                <div class="me-2">
+                    <img src="{{ comment.author.profile.image.url }}" class="rounded-circle" width="40" height="40">
+                </div>
+
+                <div class="comment-content">
+
+                    <div class="d-flex align-items-center mb-1">
+                        <strong>{{ comment.author.username }}</strong>
+                        <small class="text-muted ms-2">{{ comment.date_posted|timesince }} ago</small>
+                    </div>
+
+                    <p class="mb-1">{{ comment.content }}</p>
+
+                    <div>
+                        <a href="{% url 'like-comment' comment.id %}" class="text-decoration-none me-3 small">
+                            👍 Like ({{ comment.total_likes }})
+                        </a>
+
+                        <a href="#" class="reply-btn text-decoration-none small"
+                           data-comment-id="{{ comment.id }}">
+                           💬 Reply
+                        </a>
+                    </div>
+
+                    <!-- REPLY FORM -->
+                    {% if user.is_authenticated %}
+                    <form method="POST"
+                          class="mt-2 reply-form d-none"
+                          data-parent-id="{{ comment.id }}">
+
+                        {% csrf_token %}
+                        {{ comment_form.content }}
+
+                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+
+                        <button type="submit" class="btn btn-primary btn-sm mt-1">
+                            Reply
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- REPLIES -->
+                    {% for reply in comment.replies.all %}
+
+                    <div class="d-flex ms-5 mt-2 reply-item">
+
+                        <div class="me-2">
+                            <img src="{{ reply.author.profile.image.url }}"
+                                 class="rounded-circle"
+                                 width="35"
+                                 height="35">
+                        </div>
+
+                        <div>
+                            <strong>{{ reply.author.username }}</strong>
+                            · <small>{{ reply.date_posted|timesince }} ago</small>
+
+                            <p>{{ reply.content }}</p>
+
+                            <div>
+                                <a href="{% url 'like-comment' reply.id %}"
+                                   class="text-decoration-none me-3 small">
+                                    👍 Like ({{ reply.total_likes }})
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            {% empty %}
+            <p>No comments yet. Be the first to comment!</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="{% static 'blog/css/comments.css' %}">
+
+
+<script>
+
+function toggleComments(){
+    const section = document.getElementById("comments-section");
+
+    if(section.style.display === "none" || section.style.display === ""){
+        section.style.display = "block";
+    }else{
+        section.style.display = "none";
+    }
+}
+
+
+// Reply toggle
+document.querySelectorAll('.reply-btn').forEach(btn => {
+
+    btn.addEventListener('click', function(e) {
+
+        e.preventDefault();
+
+        const commentId = this.getAttribute('data-comment-id');
+
+        const form = document.querySelector(`.reply-form[data-parent-id="${commentId}"]`);
+
+        if (form){
+            form.classList.toggle('d-none');
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock content %}

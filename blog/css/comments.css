@@ -1,0 +1,57 @@
+.comment-item {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 15px;
+}
+
+.comment-content p {
+    margin-bottom: 5px;
+}
+
+.comment-content a {
+    color: #555;
+    font-size: 0.85rem;
+}
+
+.comment-content a:hover {
+    text-decoration: underline;
+}
+
+textarea.form-control {
+    border-radius: 25px;
+    padding: 10px 15px;
+    resize: none;
+}
+
+@media (max-width: 576px) {
+    .article-img { width: 50px; height: 50px; }
+    .comment-item img { width: 35px; height: 35px; }
+    .reply-item img { width: 30px; height: 30px; }
+}
+.post-actions{
+display:flex;
+gap:15px;
+border-top:1px solid #eee;
+padding-top:10px;
+}
+
+.comments-container{
+margin-top:20px;
+}
+
+.comments-scrollable{
+max-height:420px;
+overflow-y:auto;
+padding-right:5px;
+}
+
+.comment-item{
+border-bottom:1px solid #f1f1f1;
+padding-bottom:10px;
+}
+
+.reply-item{
+background:#f8f9fa;
+padding:6px;
+border-radius:8px;
+}
